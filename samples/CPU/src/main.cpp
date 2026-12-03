@@ -100,7 +100,7 @@ void createWorld(hitable** list, camera*& cam, Rng& rng, const MeshInst* inst, c
         }
     }
 
-    ntm::RayBVH<float> tree;
+    nm::RayBVH<float> tree;
     tree.nodes = bunny.nodes;
     tree.count = bunny.nnodes;
     for (int k = 0; k < 3; ++k) {

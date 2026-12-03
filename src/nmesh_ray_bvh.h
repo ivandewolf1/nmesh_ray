@@ -18,7 +18,7 @@
 #  define NTL_HD
 #endif
 
-namespace ntm {
+namespace nm {
 
 enum RayQuadKind { RayQuadSplit = 0, RayQuadGarp = 1 };
 
@@ -540,4 +540,4 @@ NTL_HD bool RayBVH<T>::hit(const ntv::nvec3<T>* pts, const int* tris, const int*
     return any;
 }
 
-} // namespace ntm
+} // namespace nm

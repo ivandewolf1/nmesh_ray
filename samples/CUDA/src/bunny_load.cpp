@@ -1,9 +1,9 @@
 #include "bunny_load.h"
-#include "ntmesh.h"
-#include "ntmesh_file.h"
+#include "nmesh.h"
+#include "nmesh_file.h"
 #include <cstdlib>
 
-static void takeBuf(int*& dst, int& n, ntm::Buf<int>& src) {
+static void takeBuf(int*& dst, int& n, nm::Buf<int>& src) {
     dst = src.data;
     n = src.count;
     src.data = nullptr;
@@ -13,8 +13,8 @@ static void takeBuf(int*& dst, int& n, ntm::Buf<int>& src) {
 
 int loadBunnyMesh(const char* path, BunnyMesh& out) {
     out = {};
-    ntm::ntmesh<float, ntm::WithAttribs> mesh;
-    if (!ntm::readFile(mesh, path)) {
+    nm::nmesh<float, nm::WithAttribs<float>> mesh;
+    if (!nm::readFile(mesh, path)) {
         mesh.clear();
         return 0;
     }
@@ -35,7 +35,7 @@ int loadBunnyMesh(const char* path, BunnyMesh& out) {
     out.ntris /= 3;
     takeBuf(out.quads, out.nquads, mesh.quadIndices);
     out.nquads /= 4;
-    const ntm::Attribute* N = mesh.findPointAttrib("N");
+    const nm::Attribute<float>* N = mesh.findPointAttrib("N");
     if (N && N->tupleSize >= 3 && N->count >= out.npoints && N->data) {
         out.normals = static_cast<ntv::nvec3<float>*>(std::malloc(sizeof(ntv::nvec3<float>) * (size_t)out.npoints));
         if (out.normals) {
@@ -47,7 +47,7 @@ int loadBunnyMesh(const char* path, BunnyMesh& out) {
     }
     mesh.clear();
 
-    ntm::RayBVH<float> bvh;
+    nm::RayBVH<float> bvh;
     bvh.build(out.points, out.tris, out.ntris, out.quads, out.nquads);
     if (bvh.count <= 0 || !bvh.nodes) {
         freeBunnyMesh(out);

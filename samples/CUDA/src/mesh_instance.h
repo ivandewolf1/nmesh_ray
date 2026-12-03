@@ -3,7 +3,7 @@
 
 #include "material.h"
 #include "nmat4.h"
-#include "ntmesh_ray_bvh.h"
+#include "nmesh_ray_bvh.h"
 #include "seat.h"
 
 // Rigid copy of a shared bunny tree. xform maps bunny space to world.
@@ -15,7 +15,7 @@ public:
     __device__ virtual bool hit(const ray& r, float tmin, float tmax, hit_record& rec) const;
     ntv::nmat4<float> xform;
     material* mat;
-    ntm::RayBVH<float> bvh;
+    nm::RayBVH<float> bvh;
     const nvec3f* pts;
     const nvec3f* normals;
     const int* tris;
@@ -30,8 +30,8 @@ __device__ bool mesh_instance::hit(const ray& r, float tmin, float tmax, hit_rec
     nvec3f c2 = xform.getCol(2);
     nvec3f ol(c0.dot(o), c1.dot(o), c2.dot(o));
     nvec3f dl(c0.dot(d), c1.dot(d), c2.dot(d));
-    ntm::RayHit<float> rh;
-    if (!bvh.hit<ntm::RayQuadGarp>(pts, tris, quads, ol, dl, tmin, tmax, rh, normals)) return false;
+    nm::RayHit<float> rh;
+    if (!bvh.hit<nm::RayQuadGarp>(pts, tris, quads, ol, dl, tmin, tmax, rh, normals)) return false;
     rec.t = rh.t;
     rec.p = r.point_at_parameter(rh.t);
     rec.normal = nvec3f(xform.getRow(0).dot(rh.n), xform.getRow(1).dot(rh.n), xform.getRow(2).dot(rh.n));

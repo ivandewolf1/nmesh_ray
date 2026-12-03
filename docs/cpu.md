@@ -2,7 +2,7 @@
 
 `rtiow_bvh_cpu` is the same scene as [`rtiow_bvh`](cuda.md), traced on the host. One thread band owns each strip of rows. The default image is a single 640×480 frame, and the program prints how long the trace took.
 
-The shading types live in `samples/CPU/src` because the ntv CUDA headers mark every method `__device__` and pass a `curandState*` into `scatter` and `get_ray`. The bunny load and the instance seating are the CUDA sample’s files. The mesh walk is [`ntm::RayBVH::hit`](ray_bvh.md) on the host.
+The shading types live in `samples/CPU/src` because the ntv CUDA headers mark every method `__device__` and pass a `curandState*` into `scatter` and `get_ray`. The bunny load and the instance seating are the CUDA sample’s files. The mesh walk is [`nm::RayBVH::hit`](ray_bvh.md) on the host.
 
 Sphere centers use the host LCG from `seat.h`, seeded at 1984. The CUDA sample places those spheres with `curand`. The two renders follow one scene recipe and are not a pixel match.
 
@@ -49,7 +49,7 @@ Each thread renders a contiguous band of rows. The pixel seed is `1984` mixed wi
 
 ## Mesh instance and scene tree
 
-`samples/CPU/src/mesh_instance.h` is the host copy of the CUDA instance. The ray is taken into bunny space with the matrix columns, `hit<ntm::RayQuadGarp>` blends the point normals, and the normal is taken back to world space with the matrix rows.
+`samples/CPU/src/mesh_instance.h` is the host copy of the CUDA instance. The ray is taken into bunny space with the matrix columns, `hit<nm::RayQuadGarp>` blends the point normals, and the normal is taken back to world space with the matrix rows.
 
 `samples/CPU/src/bvh.h` is the host copy of the scene tree. The walk is the same 256-entry stack and the same 12-bin surface-area build. A pointer is treated as an internal node when it falls inside the node pool. The comparison goes through `std::less`, which orders pointers from separate allocations. The CUDA walker compares device pointers directly.
 

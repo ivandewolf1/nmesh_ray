@@ -1,19 +1,19 @@
 # Ray BVH
 
-Header: [`src/ntmesh_ray_bvh.h`](../src/ntmesh_ray_bvh.h). Namespace `ntm`.
+Header: [`src/nmesh_ray_bvh.h`](../src/nmesh_ray_bvh.h). Namespace `nm`.
 
-A bounding-volume hierarchy over triangles and quads. One leaf is one triangle or one quad. N-gons are not stored. Build the tree from the point array and the index lists an `ntmesh` already keeps, after `triangulateNgons()` if the mesh has n-gons.
+A bounding-volume hierarchy over triangles and quads. One leaf is one triangle or one quad. N-gons are not stored. Build the tree from the point array and the index lists an `nmesh` already keeps, after `triangulateNgons()` if the mesh has n-gons.
 
 ```cpp
 #include "nvec3.h"
-#include "ntmesh_ray_bvh.h"
+#include "nmesh_ray_bvh.h"
 
-ntm::RayBVH<float> tree;
+nm::RayBVH<float> tree;
 tree.build(mesh.points.data, mesh.triangleIndices.data, mesh.triangleCount(),
            mesh.quadIndices.data, mesh.quadCount());
 
-ntm::RayHit<float> rec;
-bool hit = tree.hit<ntm::RayQuadGarp>(
+nm::RayHit<float> rec;
+bool hit = tree.hit<nm::RayQuadGarp>(
     mesh.points.data, mesh.triangleIndices.data, mesh.quadIndices.data,
     origin, direction, tmin, tmax, rec, normals);
 
@@ -58,10 +58,10 @@ One node in the array `RayBVH::nodes`.
 
 | Value | `hit` method | Quad test |
 |-------|----------------|-----------|
-| `RayQuadSplit` (`0`) | `hit<ntm::RayQuadSplit>` | Triangles `(0,1,2)` and `(0,2,3)`. The nearer hit wins |
-| `RayQuadGarp` (`1`) | `hit<ntm::RayQuadGarp>` | Bilinear patch through the four corners. A ray may meet the patch twice. The nearer `t` wins |
+| `RayQuadSplit` (`0`) | `hit<nm::RayQuadSplit>` | Triangles `(0,1,2)` and `(0,2,3)`. The nearer hit wins |
+| `RayQuadGarp` (`1`) | `hit<nm::RayQuadGarp>` | Bilinear patch through the four corners. A ray may meet the patch twice. The nearer `t` wins |
 
-Corner `0,1,2,3` is boundary order, the same order `ntmesh` stores in `quadIndices`.
+Corner `0,1,2,3` is boundary order, the same order `nmesh` stores in `quadIndices`.
 
 ## Build
 
@@ -90,7 +90,7 @@ Closest intersection with `t` in `(tmin, tmax)`. The walk keeps an explicit stac
 
 `pointN`, when non-null, is one normal per point. The geometric normal is replaced by the blend at the hit barycentrics: triangle weights on a triangle, bilinear weights on a `RayQuadGarp` quad, and the triangle weights of the winning half on a `RayQuadSplit` quad. A blend that faces against the polygon normal is flipped. A degenerate blend keeps the geometric normal.
 
-The geometric normal is the front normal, clockwise when seen from the outside, and it matches `ntmesh::faceNormal` for the same winding. A hit from the back returns that same direction.
+The geometric normal is the front normal, clockwise when seen from the outside, and it matches `nmesh::faceNormal` for the same winding. A hit from the back returns that same direction.
 
 An empty tree, a null node array, or a null point array misses.
 
@@ -99,17 +99,17 @@ An empty tree, a null node array, or a null point array misses.
 `clear()` frees `nodes` and sets `count` to 0. The type has no destructor. A plain copy copies the pointer. `clear` one of them.
 
 ```cpp
-ntm::RayBVH<float> share = tree;   // share.nodes == tree.nodes
+nm::RayBVH<float> share = tree;   // share.nodes == tree.nodes
 tree.clear();                      // frees the array for both
 ```
 
 ## CUDA
 
-Define the macro before the include, the same way ntv and ntmesh do:
+Define the macro before the include, the same way ntv and nmesh do:
 
 ```cpp
 #define NTL_HD __host__ __device__
-#include "ntmesh_ray_bvh.h"
+#include "nmesh_ray_bvh.h"
 ```
 
 The samples set it from CMake on CUDA translation units: `-DNTL_HD=__host__\ __device__`. `hit` and the ray–box and ray–polygon tests are marked. `build` and `clear` stay on the host. Upload the node array, the points, and the index lists, then point a device `RayBVH` at the device node pointer. That is what `rtiow_bvh` does.

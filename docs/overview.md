@@ -1,8 +1,8 @@
 # Overview
 
-**ntmesh_ray** is a header-only bounding-volume hierarchy for rays against an [ntmesh](https://github.com/ivandewolf1/ntmesh). The scalar type is a template parameter. `hit` is marked with `NTL_HD`, so the same tree can be walked on the host or from a CUDA kernel. `build` stays on the host.
+**nmesh_ray** is a header-only bounding-volume hierarchy for rays against an [nmesh](https://github.com/ivandewolf1/nmesh). The scalar type is a template parameter. `hit` is marked with `NTL_HD`, so the same tree can be walked on the host or from a CUDA kernel. `build` stays on the host.
 
-The two samples are the final scene from Ray Tracing in One Weekend with the three large spheres replaced by copies of one bunny. They exist to show the tree in a path tracer. The library itself is `src/ntmesh_ray_bvh.h`.
+The two samples are the final scene from Ray Tracing in One Weekend with the three large spheres replaced by copies of one bunny. They exist to show the tree in a path tracer. The library itself is `src/nmesh_ray_bvh.h`.
 
 ## What the tree stores
 
@@ -24,7 +24,7 @@ The samples share the bunny load and the instance seating. Each one has its own 
 
 | Piece | Where | Role |
 |-------|--------|------|
-| [`ntmesh_ray_bvh.h`](ray_bvh.md) | `src/` | Mesh tree. Built on the host, walked from either sample |
+| [`nmesh_ray_bvh.h`](ray_bvh.md) | `src/` | Mesh tree. Built on the host, walked from either sample |
 | `bunny_load.h`, `bunny_load.cpp` | `samples/CUDA/src/` | Read the geo, triangulate n-gons, build one `RayBVH` |
 | `seat.h` | `samples/CUDA/src/` | Three world matrices and their world boxes |
 | [CUDA sample](cuda.md) | `samples/CUDA/src/` | Device path tracer, 120 frames |

@@ -10,7 +10,7 @@ also the NVIDIA post
 [Accelerated Ray Tracing in One Weekend in CUDA](https://developer.nvidia.com/blog/accelerated-ray-tracing-cuda/)).
 Shading types (`ray`, `sphere`, `material`, `camera`, `nvec3f`, `nanoexr`) are included from `NTV_ROOT/samples/CUDA/src`. This repository adds the mesh tree, the instance, the scene BVH, and the frame loop.
 
-The mesh tree is [`ntm::RayBVH`](ray_bvh.md). It is built on the host from `samplegeo/mixed_manifold_bunny.geo` and uploaded once. Each frame rebuilds only the tree over the spheres and the three instances.
+The mesh tree is [`nm::RayBVH`](ray_bvh.md). It is built on the host from `samplegeo/mixed_manifold_bunny.geo` and uploaded once. Each frame rebuilds only the tree over the spheres and the three instances.
 
 ## Citation
 
@@ -68,7 +68,7 @@ The framebuffer is managed memory, one `nvec3f` per pixel. `nanoexr` reads it as
 
 ## Mesh instance
 
-`mesh_instance` is a `hitable`. It shares the uploaded points, normals, indices, and `RayBVH`. The hit subtracts the translation, dots the ray with the matrix columns to enter bunny space, calls `bvh.hit<ntm::RayQuadGarp>` with the point normals, and dots the resulting normal with the matrix rows to return to world space.
+`mesh_instance` is a `hitable`. It shares the uploaded points, normals, indices, and `RayBVH`. The hit subtracts the translation, dots the ray with the matrix columns to enter bunny space, calls `bvh.hit<nm::RayQuadGarp>` with the point normals, and dots the resulting normal with the matrix rows to return to world space.
 
 `MeshInst` in `seat.h` is the host record: the matrix and the world box. The box is the transformed point bounds, padded by `1e-3`, and it is what the scene BVH uses for that leaf.
 
@@ -85,7 +85,7 @@ The framebuffer is managed memory, one `nvec3f` per pixel. `nanoexr` reads it as
 | `src/mesh_instance.h` | One rigid copy of the bunny tree |
 | `src/bunny_load.h`, `bunny_load.cpp` | Geo read, n-gon triangulation, host `RayBVH` |
 | `src/seat.h` | `MeshInst` and `seatInstances`, shared with the CPU sample |
-| `../../src/ntmesh_ray_bvh.h` | Mesh tree |
+| `../../src/nmesh_ray_bvh.h` | Mesh tree |
 | ntv `samples/CUDA/src/` | `ray`, `sphere`, `material`, `camera`, `nvec3f`, `nanoexr` |
 
 ## What changed from the ntv CUDA sample

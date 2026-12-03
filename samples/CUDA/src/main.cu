@@ -91,7 +91,7 @@ __global__ void render(nvec3f *fb, int max_x, int max_y, int ns, camera **cam, h
 
 __global__ void create_world(hitable **d_list, camera **d_camera, int nx, int ny,
                                curandState *rand_state, const MeshInst *inst, nvec3f *pts, nvec3f *normals,
-                               int *tris, int *quads, ntm::RayNode<float> *nodes, int nnodes) {
+                               int *tris, int *quads, nm::RayNode<float> *nodes, int nnodes) {
     if (threadIdx.x == 0 && blockIdx.x == 0) {
         curandState local_rand_state = *rand_state;
         d_list[0] = new sphere(nvec3f(0,-1000.0,-1), 1000,
@@ -116,7 +116,7 @@ __global__ void create_world(hitable **d_list, camera **d_camera, int nx, int ny
         }
         *rand_state = local_rand_state;
 
-        ntm::RayBVH<float> bunny;
+        nm::RayBVH<float> bunny;
         bunny.nodes = nodes;
         bunny.count = nnodes;
         for (int k = 0; k < 3; ++k) {
@@ -235,7 +235,7 @@ int main() {
     nvec3f* d_nrm = nullptr;
     int* d_tris = nullptr;
     int* d_quads = nullptr;
-    ntm::RayNode<float>* d_nodes = nullptr;
+    nm::RayNode<float>* d_nodes = nullptr;
     MeshInst* d_inst = nullptr;
     checkCudaErrors(cudaMalloc((void**)&d_pts, bunny.npoints * sizeof(nvec3f)));
     checkCudaErrors(cudaMemcpy(d_pts, bunny.points, bunny.npoints * sizeof(nvec3f), cudaMemcpyHostToDevice));
@@ -251,8 +251,8 @@ int main() {
         checkCudaErrors(cudaMalloc((void**)&d_quads, bunny.nquads * 4 * sizeof(int)));
         checkCudaErrors(cudaMemcpy(d_quads, bunny.quads, bunny.nquads * 4 * sizeof(int), cudaMemcpyHostToDevice));
     }
-    checkCudaErrors(cudaMalloc((void**)&d_nodes, bunny.nnodes * sizeof(ntm::RayNode<float>)));
-    checkCudaErrors(cudaMemcpy(d_nodes, bunny.nodes, bunny.nnodes * sizeof(ntm::RayNode<float>), cudaMemcpyHostToDevice));
+    checkCudaErrors(cudaMalloc((void**)&d_nodes, bunny.nnodes * sizeof(nm::RayNode<float>)));
+    checkCudaErrors(cudaMemcpy(d_nodes, bunny.nodes, bunny.nnodes * sizeof(nm::RayNode<float>), cudaMemcpyHostToDevice));
     checkCudaErrors(cudaMalloc((void**)&d_inst, 3 * sizeof(MeshInst)));
     checkCudaErrors(cudaMemcpy(d_inst, inst, 3 * sizeof(MeshInst), cudaMemcpyHostToDevice));
 

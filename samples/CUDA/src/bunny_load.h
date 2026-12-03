@@ -1,5 +1,5 @@
 #pragma once
-#include "ntmesh_ray_bvh.h"
+#include "nmesh_ray_bvh.h"
 
 // Host copy of one triangulated bunny and its ray tree.
 // points, tris, quads, and nodes are owned here. Call freeBunnyMesh when finished.
@@ -9,7 +9,7 @@ struct BunnyMesh {
     ntv::nvec3<float>* normals = nullptr;
     int* tris = nullptr;
     int* quads = nullptr;
-    ntm::RayNode<float>* nodes = nullptr;
+    nm::RayNode<float>* nodes = nullptr;
     int npoints = 0;
     int ntris = 0;
     int nquads = 0;
